@@ -7,7 +7,8 @@ const AppState = {
   categories: ['Food', 'Transport', 'Fun'], // string[]
   budgetLimits: {},                    // Record<categoryName, number>
   theme: 'light',                      // 'light' | 'dark'
-  sortOrder: 'none',                   // 'none' | 'amount-asc' | 'amount-desc' | 'category-asc'
+  sortOrder: 'none',                   // 'none' | 'amount-asc' | 'amount-desc'
+  categoryFilter: '',
 };
 
 // Default values used as fallback when storage is empty or corrupt
@@ -141,6 +142,34 @@ function renderAll() {
   renderMonthlySummary(groupByMonth(AppState.transactions));
   renderBudgetInputs(AppState.categories, AppState.budgetLimits);
   renderBudgetIndicators(checkBudgetExceeded(calculateCategoryTotals(AppState.transactions), AppState.budgetLimits));
+}
+
+/**
+ * Populates the transaction category filter from the available categories.
+ *
+ * @param {string[]} categories - Category names from AppState
+ */
+function renderCategoryFilter(categories) {
+  const filterEl = document.getElementById('category-filter');
+  if (!filterEl) return;
+
+  const selectedCategory = filterEl.value || AppState.categoryFilter;
+  filterEl.innerHTML = '';
+
+  const allOption = document.createElement('option');
+  allOption.value = '';
+  allOption.textContent = 'Semua Kategori';
+  filterEl.appendChild(allOption);
+
+  categories.forEach(function (category) {
+    const option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    filterEl.appendChild(option);
+  });
+
+  filterEl.value = categories.includes(selectedCategory) ? selectedCategory : '';
+  AppState.categoryFilter = filterEl.value;
 }
 
 // ─── Form Validation ──────────────────────────────────────────────────────────
@@ -338,6 +367,7 @@ function handleAddCustomCategory(event) {
     option.textContent = name;
     selectEl.appendChild(option);
   }
+  renderCategoryFilter(AppState.categories);
 
   // Clear the custom category input
   if (inputEl) inputEl.value = '';
@@ -385,12 +415,10 @@ function handleDeleteTransaction(id) {
  *   'none'         → original order (shallow copy)
  *   'amount-asc'   → smallest amount first
  *   'amount-desc'  → largest amount first
- *   'category-asc' → alphabetical by category name (A-Z)
- *
  * Requirements: 8.1, 8.2
  *
  * @param {Array}  transactions - Array of transaction objects
- * @param {string} sortOrder    - One of 'none' | 'amount-asc' | 'amount-desc' | 'category-asc'
+ * @param {string} sortOrder    - One of 'none' | 'amount-asc' | 'amount-desc'
  * @returns {Array} A new sorted (or copied) array
  */
 function applySortOrder(transactions, sortOrder) {
@@ -400,8 +428,6 @@ function applySortOrder(transactions, sortOrder) {
     copy.sort((a, b) => a.amount - b.amount);
   } else if (sortOrder === 'amount-desc') {
     copy.sort((a, b) => b.amount - a.amount);
-  } else if (sortOrder === 'category-asc') {
-    copy.sort((a, b) => a.category.localeCompare(b.category));
   }
   // 'none' or unrecognised value → return the copy as-is
 
@@ -440,8 +466,11 @@ function renderTransactionList(transactions) {
   const listEl = document.getElementById('transaction-list');
   if (!listEl) return;
 
-  // Apply sort order — Req 8.3
-  const sorted = applySortOrder(transactions, AppState.sortOrder);
+  // Filter by category, then apply the selected sort order.
+  const filtered = AppState.categoryFilter
+    ? transactions.filter((transaction) => transaction.category === AppState.categoryFilter)
+    : transactions;
+  const sorted = applySortOrder(filtered, AppState.sortOrder);
 
   // Clear previous content
   listEl.innerHTML = '';
@@ -450,7 +479,9 @@ function renderTransactionList(transactions) {
     // Empty state — Req 2.2
     const emptyItem = document.createElement('li');
     emptyItem.className = 'transaction-empty';
-    emptyItem.textContent = 'Belum ada transaksi.';
+    emptyItem.textContent = AppState.categoryFilter
+      ? 'Belum ada transaksi untuk kategori ini.'
+      : 'Belum ada transaksi.';
     listEl.appendChild(emptyItem);
   } else {
     // Render each transaction — Req 2.1, 2.4
@@ -1020,7 +1051,7 @@ function renderBudgetIndicators(exceededCategories) {
  *
  * Requirements: 8.1, 8.2, 8.3, 8.4
  *
- * @param {string} sortOrder - One of 'none' | 'amount-asc' | 'amount-desc' | 'category-asc'
+ * @param {string} sortOrder - One of 'none' | 'amount-asc' | 'amount-desc'
  */
 function handleSortChange(sortOrder) {
   // Step 1 — persist the new sort preference in state
@@ -1038,6 +1069,16 @@ function handleSortChange(sortOrder) {
       btn.classList.remove('active');
     }
   });
+}
+
+/**
+ * Updates the selected category filter and re-renders the transaction list.
+ *
+ * @param {string} category - Selected category, or an empty string for all
+ */
+function handleCategoryFilterChange(category) {
+  AppState.categoryFilter = category;
+  renderTransactionList(AppState.transactions);
 }
 
 // ─── Theme Functions ──────────────────────────────────────────────────────────
@@ -1127,6 +1168,14 @@ function attachEventListeners() {
     });
   });
 
+  // 3a. Category filter
+  const categoryFilter = document.getElementById('category-filter');
+  if (categoryFilter) {
+    categoryFilter.addEventListener('change', function () {
+      handleCategoryFilterChange(categoryFilter.value);
+    });
+  }
+
   // 4. Theme toggle (checkbox switch)
   const themeToggleBtn = document.getElementById('theme-toggle');
   if (themeToggleBtn) {
@@ -1171,6 +1220,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
+  renderCategoryFilter(AppState.categories);
 
   // Apply saved theme before first render to avoid flash of unstyled content — Req 10.5
   applyTheme(AppState.theme);

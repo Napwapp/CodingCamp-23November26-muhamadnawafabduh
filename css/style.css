@@ -542,10 +542,33 @@ body.dark-mode select {
 .sort-controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
 }
 
+
+#category-filter {
+  width: auto;
+  min-width: 11rem;
+}
+
 .sort-btn {
+  background-color: var(--bg-secondary);
+  border: 1.5px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: inherit;
+  color: var(--text-primary);
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sort-category-filter {
   background-color: var(--bg-secondary);
   border: 1.5px solid var(--border);
   padding: 0.3rem 0.8rem;
