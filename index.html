@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ══ Header ═══════════════════════════════════════════════════ -->
+  <header>
+    <h1>💰 Expense &amp; Budget Visualizer</h1>
+    <label class="theme-switch" aria-label="Toggle dark/light mode" title="Ganti tema">
+      <span class="theme-switch__icon theme-switch__icon--sun">☀️</span>
+      <input type="checkbox" id="theme-toggle" role="switch" aria-checked="false" />
+      <span class="theme-switch__track">
+        <span class="theme-switch__thumb"></span>
+      </span>
+      <span class="theme-switch__icon theme-switch__icon--moon">🌙</span>
+    </label>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- Balance — spans full width -->
+    <section id="balance-section" class="card card--balance" aria-label="Balance">
+      <h2>Total Pengeluaran</h2>
+      <p id="balance-display">Rp 0</p>
+    </section>
+
+    <!-- Two-column content area -->
+    <div class="dashboard__content">
+
+      <!-- LEFT column: forms, budget, sort, transactions -->
+      <div class="dashboard__left">
+
+        <!-- Add Transaction Form -->
+        <section id="form-section" class="card" aria-label="Tambah transaksi">
+          <h2>Tambah Pengeluaran</h2>
+
+          <div class="form-group">
+            <label for="item-name">Nama Item</label>
+            <input type="text" id="item-name" placeholder="Contoh: Makan siang" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Jumlah (Rp)</label>
+            <input type="number" id="amount" placeholder="Contoh: 50000" min="1" />
+          </div>
+
+          <div class="form-group">
+            <label for="category-select">Kategori</label>
+            <select id="category-select">
+              <option value="">-- Pilih Kategori --</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Fun">Fun</option>
+            </select>
+          </div>
+
+          <p id="error-message" role="alert" aria-live="polite"></p>
+          <button id="add-btn" type="button">Tambah Transaksi</button>
+        </section>
+
+        <!-- Custom Category -->
+        <section id="custom-category-section" class="card" aria-label="Tambah kategori kustom">
+          <h2>Tambah Kategori Baru</h2>
+          <div class="form-group">
+            <label for="custom-category-input">Nama Kategori</label>
+            <input type="text" id="custom-category-input" placeholder="Contoh: Shopping" autocomplete="off" />
+          </div>
+          <button id="add-category-btn" type="button">Tambah Kategori</button>
+        </section>
+
+        <!-- Budget Inputs -->
+        <section id="budget-section" class="card" aria-label="Batas anggaran per kategori">
+          <h2>Batas Anggaran</h2>
+          <div id="budget-inputs">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+
+        <!-- Sort Controls -->
+        <section id="sort-section" class="card" aria-label="Pengurutan transaksi">
+          <h2>Urutkan</h2>
+          <div class="sort-controls">
+            <button class="sort-btn" data-sort="none" type="button">Default</button>
+            <button class="sort-btn" data-sort="amount-asc" type="button">Jumlah ↑</button>
+            <button class="sort-btn" data-sort="amount-desc" type="button">Jumlah ↓</button>
+            <button class="sort-btn" data-sort="category-asc" type="button">Kategori A–Z</button>
+          </div>
+        </section>
+
+        <!-- Transaction List -->
+        <section id="transaction-section" class="card" aria-label="Daftar transaksi">
+          <h2>Daftar Transaksi</h2>
+          <ul id="transaction-list" aria-label="Transaksi">
+            <!-- Rendered by app.js -->
+          </ul>
+        </section>
+
+      </div><!-- /dashboard__left -->
+
+      <!-- RIGHT column: chart + summary (sticky on tablet/desktop) -->
+      <div class="dashboard__right">
+
+        <!-- Chart -->
+        <section id="chart-section" class="card" aria-label="Grafik pengeluaran">
+          <h2>Distribusi Pengeluaran</h2>
+          <canvas id="expense-chart" aria-label="Pie chart pengeluaran per kategori" role="img"></canvas>
+          <p id="chart-empty-message" hidden>Belum ada data untuk ditampilkan.</p>
+        </section>
+
+        <!-- Monthly Summary -->
+        <section id="monthly-summary-section" class="card" aria-label="Ringkasan bulanan">
+          <h2>Ringkasan Bulanan</h2>
+          <div id="monthly-summary">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+
+      </div><!-- /dashboard__right -->
+
+    </div><!-- /dashboard__content -->
+
+  </main>
+
+  <footer>
+    <p>Expense &amp; Budget Visualizer &copy; 2024</p>
+  </footer>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- App logic -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>
